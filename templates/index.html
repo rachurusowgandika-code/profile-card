@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Profile Card Generator</title>
+<style>
+body{font-family: Arial; text-align:center}
+input, textarea{width:300px; padding:8px; margin:5px}
+button{padding:10px 20px; background:black; color:white}
+.card{border:1px solid #ccc; width:300px; margin:20px auto; padding:15px; border-radius:10px}
+.card img{width:100px; height:100px; border-radius:50%}
+</style>
+</head>
+<body>
+<h2>User Profile Card Generator</h2>
+<input id="name" placeholder="Enter Name"><br>
+<textarea id="bio" placeholder="Enter Bio max 200 chars"></textarea><br>
+<input id="image" placeholder="Image URL https://..."><br>
+<button onclick="submitProfile()">Generate Card</button>
+<p id="error" style="color:red"></p>
+<div id="card"></div>
+
+<script>
+async function submitProfile(){
+  const data = {
+    name: document.getElementById('name').value,
+    bio: document.getElementById('bio').value,
+    image: document.getElementById('image').value
+  };
+  const res = await fetch('/api/profile', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  });
+  const result = await res.json();
+  if(!res.ok){
+    document.getElementById('error').innerText = result.error;
+    return;
+  }
+  document.getElementById('error').innerText = '';
+  const card = document.getElementById('card');
+  card.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = result.image;
+  const h3 = document.createElement('h3');
+  h3.textContent = result.name;
+  const p = document.createElement('p');
+  p.textContent = result.bio;
+  card.className = 'card';
+  card.append(img, h3, p);
+}
+</script>
+</body>
+</html>
